@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<link rel="stylesheet" href="popup.css" />
+<title>Riptide</title>
+</head>
+<body>
+  <header>
+    <img src="icons/icon32.png" width="20" height="20" alt="" />
+    <div class="titles">
+      <strong>Riptide</strong>
+      <span id="status" class="status">Checking…</span>
+    </div>
+  </header>
+
+  <label class="switch">
+    <input type="checkbox" id="enabled" />
+    <span class="track"><span class="knob"></span></span>
+    <span class="label">Take over Chrome downloads</span>
+  </label>
+
+  <div class="field">
+    <label for="token">Token from Riptide &rsaquo; Settings</label>
+    <div class="row">
+      <input id="token" type="text" spellcheck="false" placeholder="paste the token" />
+      <button id="save">Save</button>
+    </div>
+  </div>
+
+  <div class="field">
+    <label for="port">Port</label>
+    <input id="port" type="number" min="1024" max="65535" />
+  </div>
+
+  <div id="recent" class="recent"></div>
+
+  <footer>
+    <button id="send" class="link">Send the current tab to Riptide</button>
+  </footer>
+  <script src="popup.js"></script>
+</body>
+</html>

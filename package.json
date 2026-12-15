@@ -1,0 +1,56 @@
+{
+  "name": "riptide-dm",
+  "productName": "Riptide",
+  "version": "1.0.0",
+  "description": "A modern multi-connection download manager for Windows, with Chrome capture, queueing and a scheduler.",
+  "main": "electron/main.js",
+  "author": "Mahmoud Hazem",
+  "license": "MIT",
+  "private": false,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Mahm0udhazem/riptide.git"
+  },
+  "scripts": {
+    "start": "electron .",
+    "test": "node test/engine.test.js && node test/capture.test.js",
+    "icons": "python3 scripts/make-icons.py",
+    "dist": "electron-builder --win --x64",
+    "dist:dir": "electron-builder --win --dir"
+  },
+  "devDependencies": {
+    "electron": "33.2.0",
+    "electron-builder": "25.1.8"
+  },
+  "build": {
+    "appId": "dev.mahmoud.riptide",
+    "productName": "Riptide",
+    "artifactName": "${productName}-${version}-${arch}.${ext}",
+    "files": [
+      "electron/**/*",
+      "renderer/**/*",
+      "package.json"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        { "target": "nsis", "arch": ["x64"] },
+        { "target": "portable", "arch": ["x64"] }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "shortcutName": "Riptide",
+      "deleteAppDataOnUninstall": false
+    },
+    "portable": {
+      "artifactName": "${productName}-${version}-portable.${ext}"
+    }
+  }
+}

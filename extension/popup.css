@@ -1,0 +1,55 @@
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  width: 320px;
+  padding: 14px;
+  background: #0e1116;
+  color: #e7eef7;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  font-size: 12.5px;
+}
+header { display: flex; align-items: center; gap: 9px; margin-bottom: 14px; }
+.titles { display: flex; flex-direction: column; gap: 1px; }
+.titles strong { font-size: 13.5px; }
+.status { font-size: 11px; color: #8a96a8; }
+.status.on { color: #3ddc97; }
+.status.off { color: #f0b429; }
+
+.switch { display: flex; align-items: center; gap: 10px; cursor: pointer; margin-bottom: 14px; }
+.switch input { display: none; }
+.track {
+  width: 34px; height: 19px; border-radius: 99px; background: #2a333f; position: relative;
+  transition: background 0.15s; flex: none;
+}
+.knob {
+  position: absolute; top: 2px; left: 2px; width: 15px; height: 15px; border-radius: 50%;
+  background: #8a96a8; transition: transform 0.15s, background 0.15s;
+}
+.switch input:checked + .track { background: #1f8b5d; }
+.switch input:checked + .track .knob { transform: translateX(15px); background: #eafff5; }
+.label { color: #e7eef7; }
+
+.field { margin-bottom: 12px; }
+.field label { display: block; font-size: 11px; color: #8a96a8; margin-bottom: 5px; }
+.field input {
+  width: 100%; background: #151a21; border: 1px solid #232b36; border-radius: 7px;
+  color: #e7eef7; padding: 7px 9px; font-size: 12px; font-family: inherit; outline: none;
+}
+.field input:focus { border-color: #22a06b; }
+.row { display: flex; gap: 6px; }
+.row input { flex: 1; }
+button {
+  background: #212934; border: 1px solid #232b36; color: #e7eef7; border-radius: 7px;
+  padding: 7px 11px; font-size: 12px; cursor: pointer; font-family: inherit;
+}
+button:hover { background: #2a333f; }
+button.link { background: none; border: 0; color: #3ddc97; padding: 0; text-align: left; }
+.recent { border-top: 1px solid #1b222b; padding-top: 10px; margin-top: 4px; }
+.recent h4 { margin: 0 0 7px; font-size: 10.5px; letter-spacing: 0.7px; text-transform: uppercase; color: #616d7e; }
+.item { display: flex; flex-direction: column; gap: 3px; margin-bottom: 8px; }
+.item .name { font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.item .bar { height: 4px; border-radius: 99px; background: #212934; overflow: hidden; }
+.item .bar i { display: block; height: 100%; background: #3ddc97; }
+.item .meta { font-size: 10.5px; color: #616d7e; }
+footer { margin-top: 12px; border-top: 1px solid #1b222b; padding-top: 10px; }

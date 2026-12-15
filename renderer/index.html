@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:;" />
+<title>Riptide</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header id="titlebar">
+    <div class="brand">
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 2c3.6 4.1 6.4 7.6 6.4 11.3A6.4 6.4 0 0 1 12 19.7a6.4 6.4 0 0 1-6.4-6.4C5.6 9.6 8.4 6.1 12 2z" fill="url(#g1)"/>
+        <path d="M12 9v9m0 0l-3.2-3.4M12 18l3.2-3.4" stroke="#08110d" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5ef0b4"/><stop offset="1" stop-color="#22a06b"/></linearGradient></defs>
+      </svg>
+      <span class="brand-name">Riptide</span>
+      <span class="brand-ver" id="brand-ver">1.0.0</span>
+    </div>
+    <div class="titlebar-spacer"></div>
+    <div class="winbtns">
+      <button id="win-min" title="Minimize" aria-label="Minimize"><svg viewBox="0 0 12 12"><path d="M2 6h8" stroke="currentColor" stroke-width="1.2"/></svg></button>
+      <button id="win-max" title="Maximize" aria-label="Maximize"><svg viewBox="0 0 12 12"><rect x="2.5" y="2.5" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button>
+      <button id="win-close" class="danger" title="Close" aria-label="Close"><svg viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6" stroke="currentColor" stroke-width="1.2"/></svg></button>
+    </div>
+  </header>
+
+  <div id="toolbar">
+    <button class="btn primary" id="btn-add" title="Add a URL (Ctrl+N)">
+      <svg viewBox="0 0 16 16" class="ico"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      Add URL
+    </button>
+    <button class="btn" id="btn-start" title="Start selected"><svg viewBox="0 0 16 16" class="ico"><path d="M5 3.5l7 4.5-7 4.5z" fill="currentColor"/></svg>Start</button>
+    <button class="btn" id="btn-pause" title="Pause selected"><svg viewBox="0 0 16 16" class="ico"><path d="M5.5 3.5v9M10.5 3.5v9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Pause</button>
+    <button class="btn" id="btn-remove" title="Remove selected"><svg viewBox="0 0 16 16" class="ico"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8h5.8l.6-8" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linejoin="round"/></svg>Remove</button>
+    <div class="vsep"></div>
+    <button class="btn" id="btn-scheduler" title="Scheduler"><svg viewBox="0 0 16 16" class="ico"><circle cx="8" cy="8" r="5.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8 5v3.2l2 1.3" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>Scheduler</button>
+    <button class="btn" id="btn-settings" title="Settings"><svg viewBox="0 0 16 16" class="ico"><circle cx="8" cy="8" r="2.2" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8 1.8v1.6M8 12.6v1.6M2.2 8h1.6M12.2 8h1.6M3.9 3.9l1.1 1.1M11 11l1.1 1.1M12.1 3.9L11 5M5 11l-1.1 1.1" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>Settings</button>
+    <div class="spacer"></div>
+    <label class="search">
+      <svg viewBox="0 0 16 16" class="ico"><circle cx="7" cy="7" r="4.2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.2 10.2L14 14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+      <input id="search" type="search" placeholder="Filter by name or host" autocomplete="off" />
+    </label>
+  </div>
+
+  <div id="main">
+    <aside id="sidebar">
+      <nav id="filters">
+        <button class="filter active" data-filter="all"><span>All downloads</span><b id="c-all">0</b></button>
+        <button class="filter" data-filter="running"><span>Downloading</span><b id="c-running">0</b></button>
+        <button class="filter" data-filter="queued"><span>Queued</span><b id="c-queued">0</b></button>
+        <button class="filter" data-filter="paused"><span>Paused</span><b id="c-paused">0</b></button>
+        <button class="filter" data-filter="done"><span>Finished</span><b id="c-done">0</b></button>
+        <button class="filter" data-filter="error"><span>Failed</span><b id="c-error">0</b></button>
+      </nav>
+      <div class="side-card">
+        <h4>Queue</h4>
+        <div class="queue-meter"><div id="queue-fill"></div></div>
+        <p id="queue-text">0 of 3 running</p>
+      </div>
+      <div class="side-card">
+        <h4>Speed</h4>
+        <p class="big" id="speed-total">0 B/s</p>
+        <p class="muted" id="limit-text">No speed limit</p>
+      </div>
+      <div class="side-card" id="sched-card">
+        <h4>Scheduler</h4>
+        <p class="muted" id="sched-text">Off</p>
+      </div>
+    </aside>
+
+    <section id="listwrap">
+      <div class="thead">
+        <div class="col-name">File</div>
+        <div class="col-size">Size</div>
+        <div class="col-prog">Progress</div>
+        <div class="col-speed">Speed</div>
+        <div class="col-eta">Time left</div>
+        <div class="col-status">Status</div>
+        <div class="col-act"></div>
+      </div>
+      <div id="rows"></div>
+      <div id="empty" class="empty hidden">
+        <svg viewBox="0 0 24 24" width="44" height="44"><path d="M12 3v10m0 0l-4-4m4 4l4-4M4 16.5V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <h3>Nothing here yet</h3>
+        <p>Paste a link with <b>Add URL</b>, or let the Chrome extension send downloads here.</p>
+      </div>
+    </section>
+  </div>
+
+  <footer id="statusbar">
+    <span id="status-left">Ready</span>
+    <span class="dot"></span>
+    <span id="status-capture">Browser capture: checking</span>
+    <span class="spacer"></span>
+    <span id="status-conn">8 connections</span>
+    <span class="dot"></span>
+    <span id="status-ver">v1.0.0</span>
+  </footer>
+
+  <!-- Add URL dialog -->
+  <dialog id="dlg-add" class="modal">
+    <form method="dialog" id="add-form">
+      <h2>Add download</h2>
+      <label class="field">
+        <span>Address</span>
+        <textarea id="add-url" rows="3" placeholder="https://example.com/file.zip&#10;One link per line works too" spellcheck="false"></textarea>
+      </label>
+      <label class="field">
+        <span>Save to</span>
+        <div class="inline">
+          <input id="add-dir" type="text" spellcheck="false" />
+          <button type="button" class="btn small" id="add-browse">Browse</button>
+        </div>
+      </label>
+      <div class="grid2">
+        <label class="field">
+          <span>File name <em>optional</em></span>
+          <input id="add-name" type="text" spellcheck="false" placeholder="From the server" />
+        </label>
+        <label class="field">
+          <span>Connections</span>
+          <input id="add-conn" type="number" min="1" max="16" value="8" />
+        </label>
+      </div>
+      <details class="adv">
+        <summary>Advanced: referrer, cookie, user agent</summary>
+        <label class="field"><span>Referrer</span><input id="add-referrer" type="text" spellcheck="false" /></label>
+        <label class="field"><span>Cookie</span><input id="add-cookie" type="text" spellcheck="false" /></label>
+        <label class="field"><span>User agent</span><input id="add-ua" type="text" spellcheck="false" /></label>
+        <p class="hint">Use these for links that only work from a logged-in browser tab.</p>
+      </details>
+      <p class="hint" id="add-hint"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn ghost" id="add-cancel">Cancel</button>
+        <button type="button" class="btn" id="add-later">Add paused</button>
+        <button type="button" class="btn primary" id="add-go">Start download</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Settings dialog -->
+  <dialog id="dlg-settings" class="modal wide">
+    <form method="dialog" id="settings-form">
+      <h2>Settings</h2>
+      <div class="sect">
+        <h3>Downloads</h3>
+        <label class="field">
+          <span>Default folder</span>
+          <div class="inline">
+            <input id="set-dir" type="text" spellcheck="false" />
+            <button type="button" class="btn small" id="set-browse">Browse</button>
+          </div>
+        </label>
+        <div class="grid2">
+          <label class="field"><span>Downloads at once</span><input id="set-max" type="number" min="1" max="10" /></label>
+          <label class="field"><span>Connections per file</span><input id="set-conn" type="number" min="1" max="16" /></label>
+        </div>
+        <label class="field"><span>Speed limit (KB/s, 0 = unlimited)</span><input id="set-limit" type="number" min="0" step="50" /></label>
+      </div>
+
+      <div class="sect">
+        <h3>Scheduler</h3>
+        <label class="check"><input type="checkbox" id="set-sched-on" /> Only download between these hours</label>
+        <div class="grid2">
+          <label class="field"><span>From</span><input id="set-sched-start" type="time" /></label>
+          <label class="field"><span>To</span><input id="set-sched-end" type="time" /></label>
+        </div>
+        <p class="hint">Outside this window downloads pause and pick up again when it opens.</p>
+      </div>
+
+      <div class="sect">
+        <h3>Browser capture</h3>
+        <p class="hint">Load the extension from the <b>extension</b> folder in the repo (chrome://extensions, Developer mode, Load unpacked), then paste this token into its popup.</p>
+        <div class="inline">
+          <input id="set-token" type="text" readonly spellcheck="false" />
+          <button type="button" class="btn small" id="set-copy">Copy</button>
+          <button type="button" class="btn small" id="set-reset">New token</button>
+        </div>
+        <label class="field"><span>Port</span><input id="set-port" type="number" min="1024" max="65535" /></label>
+        <p class="hint" id="set-capture-state"></p>
+      </div>
+
+      <div class="sect">
+        <h3>Behaviour</h3>
+        <label class="check"><input type="checkbox" id="set-clip" /> Watch the clipboard for download links</label>
+        <label class="check"><input type="checkbox" id="set-notify" /> Notify me when a download finishes</label>
+        <label class="check"><input type="checkbox" id="set-light" /> Light theme</label>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn ghost" id="set-cancel">Cancel</button>
+        <button type="button" class="btn primary" id="set-save">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toasts"></div>
+  <script src="mock.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
