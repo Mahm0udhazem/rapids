@@ -1,7 +1,7 @@
 {
   "name": "riptide-dm",
   "productName": "Riptide",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "A modern multi-connection download manager for Windows, with Chrome capture, queueing and a scheduler.",
   "main": "electron/main.js",
   "author": {
