@@ -18,9 +18,10 @@
 
   function preferred(assets) {
     const byName = (frag) => assets.find((a) => a.name.toLowerCase().includes(frag));
+    // The installer is the default on every platform; the portable build is offered beside it.
     if (os === 'windows') return byName('-x64.exe') || byName('.exe');
     if (os === 'mac') return (isArm && byName('arm64.dmg')) || byName('x64.dmg') || byName('.dmg') || byName('.zip');
-    return byName('.appimage') || byName('.deb');
+    return byName('.deb') || byName('.appimage');
   }
 
   async function main() {
@@ -53,14 +54,34 @@
       const mb = best && best.size ? ` · ${(best.size / 1048576).toFixed(0)} MB` : '';
       note.textContent = `Detected ${LABEL[os]}${mb}. Other builds below.`;
     }
+    const rank = (n) => {
+      const name = n.toLowerCase();
+      if (name.endsWith('-x64.exe')) return 0;
+      if (name.endsWith('.deb')) return 1;
+      if (name.endsWith('.dmg')) return 2;
+      if (name.endsWith('-portable.exe')) return 3;
+      if (name.endsWith('.appimage')) return 4;
+      if (name.endsWith('.zip')) return 5;
+      return 6;
+    };
+    const kind = (n) => {
+      const name = n.toLowerCase();
+      if (name.endsWith('-portable.exe')) return 'portable';
+      if (name.endsWith('.appimage')) return 'no install';
+      if (name.endsWith('.zip')) return 'zip';
+      if (name.endsWith('.dmg')) return 'installer';
+      if (name.endsWith('.deb')) return 'installer';
+      if (name.endsWith('.exe')) return 'installer';
+      return '';
+    };
     const list = document.getElementById('dl-all');
     if (list) {
       list.innerHTML = assets
         .slice()
-        .sort((a, b) => a.name.localeCompare(b.name))
+        .sort((a, b) => rank(a.name) - rank(b.name) || a.name.localeCompare(b.name))
         .map((a) => {
-          const mb = a.size ? ` <span>${(a.size / 1048576).toFixed(0)} MB</span>` : '';
-          return `<li><a href="${a.browser_download_url}" download>${a.name}</a>${mb}</li>`;
+          const mb = a.size ? `${(a.size / 1048576).toFixed(0)} MB` : '';
+          return `<li><a href="${a.browser_download_url}" download>${a.name}</a><span>${kind(a.name)}${mb ? ' · ' + mb : ''}</span></li>`;
         })
         .join('');
     }

@@ -72,11 +72,11 @@
   <div class="sec-head"><h2>Install</h2><span>04</span></div>
   <table class="plat">
     <tr><th>Platform</th><th>Files</th><th>First launch</th></tr>
-    <tr><td>Windows 10/11 x64</td><td><code>Riptide-1.2.0-x64.exe</code> installer, <code>Riptide-1.2.0-portable.exe</code></td><td>Unsigned, so SmartScreen warns: More info, then Run anyway.</td></tr>
-    <tr><td>macOS Intel + Apple Silicon</td><td><code>.dmg</code> and <code>.zip</code>, x64 and arm64</td><td>Unsigned and not notarised: right-click the app, Open, or <code>xattr -cr /Applications/Riptide.app</code>. Built by CI, never opened on a real Mac.</td></tr>
-    <tr><td>Linux x64</td><td><code>.AppImage</code> and <code>.deb</code></td><td>AppImage: <code>chmod +x</code> then run it.</td></tr>
+    <tr><td>Windows 10/11 x64</td><td>Installer: <code>Riptide-1.2.1-x64.exe</code>. No install: <code>Riptide-1.2.1-portable.exe</code></td><td>Unsigned, so SmartScreen warns: More info, then Run anyway.</td></tr>
+    <tr><td>macOS Intel + Apple Silicon</td><td>Installer: <code>.dmg</code> for arm64 and x64. Also a <code>.zip</code> of the app.</td><td>Unsigned and not notarised: right-click the app, Open, or <code>xattr -cr /Applications/Riptide.app</code>. Built by CI, never opened on a real Mac.</td></tr>
+    <tr><td>Linux x64</td><td>Installer: <code>.deb</code>. No install: <code>.AppImage</code></td><td>AppImage: <code>chmod +x</code> then run it.</td></tr>
   </table>
-  <p class="src">Every build, direct:</p>
+  <p class="src">Every build, direct. The installer is first for each platform; the portable build is beside it.</p>
   <ul class="dl-list" id="dl-all"></ul>
   <p class="src">Chrome capture: load <code>extension/</code> from the repo in <code>chrome://extensions</code> with Developer mode, then paste the token from Riptide → Settings → Browser capture.</p>
 </section>
