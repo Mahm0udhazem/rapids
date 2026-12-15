@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Riptide — downloads</title>
+<link rel="icon" href="favicon-32.png" />
+<link rel="stylesheet" href="site.css" />
+<style>
+  .dl-group{margin-bottom:34px}
+  .dl-group h3{margin:0 0 4px;font-size:1.15rem;letter-spacing:-.02em}
+  .dl-group p.src{margin:0 0 14px}
+  .dlrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 90px 110px;gap:14px;align-items:center;
+    padding:14px 16px;border:1px solid var(--line-2);border-radius:14px;background:var(--ink-2);
+    text-decoration:none;color:var(--text);margin-bottom:8px;transition:border-color .2s,background .2s}
+  .dlrow:hover{border-color:rgba(61,220,151,.45);background:rgba(61,220,151,.05)}
+  .dlrow__name{font-family:var(--mono);font-size:.84rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dlrow__what{color:var(--muted);font-size:.88rem}
+  .dlrow__size{color:var(--muted-2);font-size:.84rem;text-align:right;font-variant-numeric:tabular-nums}
+  .dlrow__go{justify-self:end;font-size:.84rem;font-weight:600;color:var(--accent)}
+  @media (max-width:760px){.dlrow{grid-template-columns:1fr auto}.dlrow__what,.dlrow__size{display:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top__in">
+    <a class="brand" href="./"><img src="mark.svg" alt="" /><span class="brand__name">Riptide</span><span class="brand__ver" data-version>v1.2.1</span></a>
+    <nav class="top__links">
+      <a href="demo.html">Demo</a>
+      <a href="downloads.html">Downloads</a>
+      <a href="https://github.com/Mahm0udhazem/riptide" target="_blank" rel="noopener">Source</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero" style="grid-template-columns:1fr;padding-bottom:24px">
+  <div>
+    <p class="eyebrow"><span class="dot"></span>Downloads</p>
+    <h1 style="font-size:clamp(2rem,4.4vw,3.2rem)">Every build, direct.</h1>
+    <p class="lede">Every file below starts downloading when you click it. The installer is the normal choice on each platform; the portable builds are beside it for anyone who would rather not install.</p>
+    <p class="src" id="dl-published">Reading the latest release…</p>
+  </div>
+</section>
+
+<section class="demo" style="max-width:var(--maxw);margin:0 auto;padding:0 var(--pad)">
+  <div class="dl-group">
+    <h3>Windows</h3>
+    <p class="src">Windows 10 and 11, 64-bit. Unsigned, so SmartScreen warns once: More info, then Run anyway.</p>
+    <div id="group-windows"></div>
+  </div>
+  <div class="dl-group">
+    <h3>macOS</h3>
+    <p class="src">Intel and Apple Silicon. Unsigned and not notarised: right-click the app and choose Open the first time. Built by CI, never opened on a real Mac.</p>
+    <div id="group-mac"></div>
+  </div>
+  <div class="dl-group">
+    <h3>Linux</h3>
+    <p class="src">Debian, Ubuntu, and any distribution that runs an AppImage.</p>
+    <div id="group-linux"></div>
+  </div>
+  <p class="src">The Chrome extension is not in these files: it is the <code>extension/</code> folder in the <a href="https://github.com/Mahm0udhazem/riptide" target="_blank" rel="noopener">repository</a>, loaded unpacked from <code>chrome://extensions</code>.</p>
+</section>
+
+<footer class="foot">
+  <div class="foot__in">
+    <span>Riptide <span data-version>v1.2.1</span> · MIT</span>
+    <span class="grow"></span>
+    <a href="./">Home</a>
+    <a href="demo.html">Demo</a>
+    <a href="https://github.com/Mahm0udhazem/riptide" target="_blank" rel="noopener">GitHub</a>
+  </div>
+</footer>
+<script src="downloads.js"></script>
+</body>
+</html>
