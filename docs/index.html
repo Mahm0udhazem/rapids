@@ -11,26 +11,25 @@
 <body>
 <header class="top">
   <div class="top__in">
-    <a class="brand" href="./"><img src="mark.svg" alt="" /><span class="brand__name">Riptide</span><span class="brand__ver">v1.2.0</span></a>
+    <a class="brand" href="./"><img src="mark.svg" alt="" /><span class="brand__name">Riptide</span><span class="brand__ver" data-version>v1.2.1</span></a>
     <nav class="top__links">
       <a href="demo.html">Demo</a>
-      <a href="https://github.com/Mahm0udhazem/riptide/releases/latest">Releases</a>
-      <a href="https://github.com/Mahm0udhazem/riptide">Source</a>
+      <a href="https://github.com/Mahm0udhazem/riptide/releases" target="_blank" rel="noopener">Releases</a>
+      <a href="https://github.com/Mahm0udhazem/riptide" target="_blank" rel="noopener">Source</a>
     </nav>
   </div>
 </header>
 
 <section class="hero">
   <div>
-    <p class="eyebrow"><span class="dot"></span>Download manager · v1.2.0</p>
+    <p class="eyebrow"><span class="dot"></span>Download manager · <span data-version>v1.2.1</span></p>
     <h1>Downloads that use your whole connection.</h1>
-    <p class="h1-ar" dir="rtl">بيحمّل بكل سرعة خطك، ولو وقف بيكمّل من نفس النقطة.</p>
     <p class="lede">Riptide splits a file across several connections, resumes at the exact byte after a pause or a reboot, and takes every download Chrome starts. Windows, macOS and Linux. Free, open source, no account.</p>
     <div class="cta">
-      <a class="btn" href="https://github.com/Mahm0udhazem/riptide/releases/latest">Download Riptide 1.2.0</a>
+      <a class="btn" id="dl-primary" href="https://github.com/Mahm0udhazem/riptide/releases/latest" download>Download Riptide</a>
       <a class="ghost" href="demo.html">Try it in the browser</a>
     </div>
-    <p class="src">MIT licensed. <a href="https://github.com/Mahm0udhazem/riptide">Source on GitHub</a> · unsigned build, Windows and macOS ask once.</p>
+    <p class="src" id="dl-note">Direct download, no account. MIT licensed. <a href="https://github.com/Mahm0udhazem/riptide" target="_blank" rel="noopener">Source on GitHub</a> · unsigned build, Windows and macOS ask once.</p>
     <dl class="stats">
       <div class="stat"><dt>32</dt><dd>connections per file, pulling pieces from one shared pool</dd></div>
       <div class="stat"><dt>3</dt><dd>platforms from one codebase: Windows, macOS, Linux</dd></div>
@@ -40,8 +39,16 @@
   <div class="hero__art"><img src="mark.svg" alt="Riptide" /></div>
 </section>
 
+<section class="sec" id="app">
+  <div class="sec-head"><h2>The app</h2><span>01</span></div>
+  <figure class="shot">
+    <img src="screenshot-app.png" alt="Riptide's main window with three downloads running" width="1200" height="780" />
+    <figcaption>Three downloads in flight: 16 connections each, a piece pool per file, live speed and time left. Real screenshot of the running app.</figcaption>
+  </figure>
+</section>
+
 <section class="sec">
-  <div class="sec-head"><h2>What it does</h2><span>01</span></div>
+  <div class="sec-head"><h2>What it does</h2><span>02</span></div>
   <div class="cards">
     <div class="card"><h3>Segmented downloads</h3><p>Up to 32 connections per file. The file is cut into pieces that connections pull from a shared pool, so one slow connection cannot hold a slice of the whole file.</p></div>
     <div class="card"><h3>Resume across a restart</h3><p>Every piece keeps its own offset on disk. Close the app mid-download, open it, press Start: it continues from the exact byte, not from zero.</p></div>
@@ -53,7 +60,7 @@
 </section>
 
 <section class="sec">
-  <div class="sec-head"><h2>How it works</h2><span>02</span></div>
+  <div class="sec-head"><h2>How it works</h2><span>03</span></div>
   <div class="steps">
     <div class="step"><h3>Probe</h3><p>A <code>HEAD</code> request asks for size and <code>Accept-Ranges</code>; if the server is unhelpful, a <code>Range: bytes=0-0</code> GET settles it.</p></div>
     <div class="step"><h3>Cut and share</h3><p>The file is cut into pieces of 512 KB to 8 MB. Connections pull the largest remaining piece, over kept-alive sockets.</p></div>
@@ -62,18 +69,20 @@
 </section>
 
 <section class="sec">
-  <div class="sec-head"><h2>Install</h2><span>03</span></div>
+  <div class="sec-head"><h2>Install</h2><span>04</span></div>
   <table class="plat">
     <tr><th>Platform</th><th>Files</th><th>First launch</th></tr>
     <tr><td>Windows 10/11 x64</td><td><code>Riptide-1.2.0-x64.exe</code> installer, <code>Riptide-1.2.0-portable.exe</code></td><td>Unsigned, so SmartScreen warns: More info, then Run anyway.</td></tr>
     <tr><td>macOS Intel + Apple Silicon</td><td><code>.dmg</code> and <code>.zip</code>, x64 and arm64</td><td>Unsigned and not notarised: right-click the app, Open, or <code>xattr -cr /Applications/Riptide.app</code>. Built by CI, never opened on a real Mac.</td></tr>
     <tr><td>Linux x64</td><td><code>.AppImage</code> and <code>.deb</code></td><td>AppImage: <code>chmod +x</code> then run it.</td></tr>
   </table>
+  <p class="src">Every build, direct:</p>
+  <ul class="dl-list" id="dl-all"></ul>
   <p class="src">Chrome capture: load <code>extension/</code> from the repo in <code>chrome://extensions</code> with Developer mode, then paste the token from Riptide → Settings → Browser capture.</p>
 </section>
 
 <section class="sec">
-  <div class="sec-head"><h2>What it does not do</h2><span>04</span></div>
+  <div class="sec-head"><h2>What it does not do</h2><span>05</span></div>
   <ul class="limits">
     <li>No torrents, magnet links or Metalink. HTTP and HTTPS only.</li>
     <li>No stream grabbing from video sites.</li>
@@ -87,22 +96,23 @@
 </section>
 
 <section class="sec">
-  <div class="sec-head"><h2>Take part</h2><span>05</span></div>
+  <div class="sec-head"><h2>Take part</h2><span>06</span></div>
   <div class="cards">
-    <div class="card"><h3>Source</h3><p><a href="https://github.com/Mahm0udhazem/riptide">github.com/Mahm0udhazem/riptide</a> — MIT, engine tests included.</p></div>
+    <div class="card"><h3>Source</h3><p><a href="https://github.com/Mahm0udhazem/riptide" target="_blank" rel="noopener">github.com/Mahm0udhazem/riptide</a> — MIT, engine tests included.</p></div>
     <div class="card"><h3>Build it</h3><p><code>npm install</code>, <code>npm test</code>, <code>npm run dist</code>. The Windows, macOS and Linux builds come from GitHub Actions.</p></div>
-    <div class="card"><h3>Break it</h3><p>Found a server that behaves badly? <a href="https://github.com/Mahm0udhazem/riptide/issues">Open an issue</a> with the URL if you can share it.</p></div>
+    <div class="card"><h3>Break it</h3><p>Found a server that behaves badly? <a href="https://github.com/Mahm0udhazem/riptide/issues" target="_blank" rel="noopener">Open an issue</a> with the URL if you can share it.</p></div>
   </div>
 </section>
 
 <footer class="foot">
   <div class="foot__in">
-    <span>Riptide v1.2.0 · MIT</span>
+    <span>Riptide <span data-version>v1.2.1</span> · MIT</span>
     <span class="grow"></span>
     <a href="demo.html">Demo</a>
     <a href="https://github.com/Mahm0udhazem/riptide">GitHub</a>
-    <a href="https://github.com/Mahm0udhazem/riptide/releases/latest">Releases</a>
+    <a href="https://github.com/Mahm0udhazem/riptide/releases" target="_blank" rel="noopener">Releases</a>
   </div>
 </footer>
+<script src="site.js"></script>
 </body>
 </html>
