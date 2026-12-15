@@ -18,11 +18,16 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { EventEmitter, once } = require('events');
+const { Transform, pipeline } = require('stream');
 const { URL } = require('url');
 
 const DEFAULT_UA = 'Riptide/1.0 (+https://github.com/Mahm0udhazem/riptide)';
-const MAX_SEGMENTS = 16;
+const MAX_SEGMENTS = 32;
 const MIN_SEGMENT_BYTES = 256 * 1024;
+// Work is handed out in pieces. Small enough that one slow connection holds a piece
+// and not a slice of the whole file, large enough that a request is not all overhead.
+const MIN_PIECE = 512 * 1024;
+const MAX_PIECE = 8 * 1024 * 1024;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const pauseErr = () => Object.assign(new Error('paused'), { paused: true });
@@ -42,7 +47,7 @@ function baseHeaders(opts = {}) {
   return h;
 }
 
-function openRequest(target, { method = 'GET', headers = {}, timeout = 30000, redirects = 5, onReq } = {}) {
+function openRequest(target, { method = 'GET', headers = {}, timeout = 30000, redirects = 5, onReq, agent } = {}) {
   return new Promise((resolve, reject) => {
     let u;
     try {
@@ -62,7 +67,7 @@ function openRequest(target, { method = 'GET', headers = {}, timeout = 30000, re
         path: u.pathname + u.search,
         method,
         headers,
-        agent: false,
+        agent: agent === undefined ? false : agent,
       },
       (res) => {
         res.riptideUrl = target;
@@ -77,7 +82,7 @@ function openRequest(target, { method = 'GET', headers = {}, timeout = 30000, re
             return reject(new Error('Bad redirect target'));
           }
           const nextMethod = code === 303 ? 'GET' : method;
-          return openRequest(next, { method: nextMethod, headers, timeout, redirects: redirects - 1, onReq }).then(resolve, reject);
+          return openRequest(next, { method: nextMethod, headers, timeout, redirects: redirects - 1, onReq, agent }).then(resolve, reject);
         }
         resolve({ req, res });
       }
@@ -313,21 +318,19 @@ class Job {
     this.mgr.pump();
   }
 
+  /** Split the file into pieces that connections pull from a shared pool. */
   planSegments() {
     const rec = this.rec;
     const size = rec.totalBytes;
-    const wanted = Math.max(1, Math.min(Number(rec.connections) || 8, MAX_SEGMENTS));
+    const conns = Math.max(1, Math.min(Number(rec.connections) || 8, MAX_SEGMENTS));
     if (!rec.resumable || !size || size < MIN_SEGMENT_BYTES * 2) {
       rec.segments = [];
       return;
     }
-    const n = Math.min(wanted, Math.max(1, Math.floor(size / MIN_SEGMENT_BYTES)));
-    const chunk = Math.floor(size / n);
+    const per = Math.max(MIN_PIECE, Math.min(MAX_PIECE, Math.ceil(size / (conns * 6))));
     const segs = [];
-    for (let i = 0; i < n; i += 1) {
-      const start = i * chunk;
-      const end = i === n - 1 ? size - 1 : (i + 1) * chunk - 1;
-      segs.push({ start, end, done: 0, path: `${rec.savePath}.rtpart${i}` });
+    for (let off = 0; off < size; off += per) {
+      segs.push({ start: off, end: Math.min(size - 1, off + per - 1), done: 0, path: `${rec.savePath}.rtpart${segs.length}` });
     }
     rec.segments = segs;
   }
@@ -348,12 +351,42 @@ class Job {
     this.rec.segments = [];
   }
 
+  segRemaining(seg) {
+    return seg.end - seg.start + 1 - seg.done;
+  }
+
+  allSegmentsDone() {
+    return (this.rec.segments || []).every((s) => this.segRemaining(s) <= 0);
+  }
+
+  /** The free piece with the most left, so no connection ends up owning the tail. */
+  nextSegment() {
+    let best = null;
+    let bestRemain = 0;
+    for (const seg of this.rec.segments) {
+      if (seg.owner) continue;
+      const remain = this.segRemaining(seg);
+      if (remain <= 0) continue;
+      if (remain > bestRemain) {
+        best = seg;
+        bestRemain = remain;
+      }
+    }
+    return best;
+  }
+
+  makeAgent(connections) {
+    const url = this.rec.finalUrl || this.rec.url;
+    const opts = { keepAlive: true, maxSockets: connections + 2, maxFreeSockets: connections + 2, timeout: 60000 };
+    return url.startsWith('https:') ? new https.Agent(opts) : new http.Agent(opts);
+  }
+
   async runSegmented() {
     const rec = this.rec;
     if (!rec.segments || !rec.segments.length) this.planSegments();
     if (!rec.segments.length) return this.runSingle();
 
-    // Reconcile part files with recorded progress, so an interrupted write cannot corrupt the file.
+    // Reconcile part files with recorded progress so an interrupted write cannot corrupt the file.
     for (const seg of rec.segments) {
       let size = 0;
       try {
@@ -368,13 +401,43 @@ class Job {
     rec.status = 'downloading';
     this.mgr.changed();
 
-    const results = await Promise.allSettled(rec.segments.map((s, i) => this.segmentWorker(s, i)));
-    for (const r of results) {
-      if (r.status === 'rejected') throw r.reason;
+    const conns = Math.max(1, Math.min(Number(rec.connections) || 8, MAX_SEGMENTS));
+    this.agent = this.makeAgent(conns);
+    const workers = [];
+    for (let i = 0; i < conns; i += 1) workers.push(this.worker());
+    try {
+      const results = await Promise.allSettled(workers);
+      for (const r of results) if (r.status === 'rejected') throw r.reason;
+    } finally {
+      if (this.agent) {
+        this.agent.destroy();
+        this.agent = null;
+      }
+    }
+    const left = rec.segments.filter((s) => this.segRemaining(s) > 0);
+    if (left.length) throw new Error(`${left.length} piece(s) never finished`);
+  }
+
+  /** One connection: pull pieces until the file is done. */
+  async worker() {
+    for (;;) {
+      if (this.paused || this.cancelled) throw pauseErr();
+      const seg = this.nextSegment();
+      if (!seg) {
+        if (this.allSegmentsDone()) return;
+        await sleep(120);
+        continue;
+      }
+      seg.owner = true;
+      try {
+        await this.fetchSegment(seg);
+      } finally {
+        seg.owner = false;
+      }
     }
   }
 
-  async segmentWorker(seg, index) {
+  async fetchSegment(seg) {
     const rec = this.rec;
     const target = seg.end - seg.start + 1;
     let attempt = 0;
@@ -390,6 +453,7 @@ class Job {
         const opened = await openRequest(rec.finalUrl || rec.url, {
           headers,
           timeout: 30000,
+          agent: this.agent || undefined,
           onReq: (r) => {
             req = r;
             this.activeReqs.add(r);
@@ -401,7 +465,7 @@ class Job {
         if (this.paused || this.cancelled) throw pauseErr();
         attempt += 1;
         if (attempt > 4) throw new Error(`Connection failed: ${e.message}`);
-        await sleep(500 * attempt);
+        await sleep(400 * attempt);
         continue;
       }
 
@@ -411,7 +475,6 @@ class Job {
         throw rangeErr();
       }
       if (res.statusCode === 416) {
-        // Already have this range: treat as done.
         res.destroy();
         this.activeReqs.delete(req);
         if (seg.done >= target) break;
@@ -422,7 +485,7 @@ class Job {
         this.activeReqs.delete(req);
         attempt += 1;
         if (attempt > 4) throw new Error(`HTTP ${res.statusCode}`);
-        await sleep(700 * attempt);
+        await sleep(600 * attempt);
         continue;
       }
 
@@ -434,31 +497,34 @@ class Job {
       }
 
       attempt = 0;
-      const ws = fs.createWriteStream(seg.path, { flags: 'a' });
-      let wrote = false;
+      const ws = fs.createWriteStream(seg.path, { flags: 'a', highWaterMark: 1024 * 1024 });
+      const counter = new Transform({
+        transform: (chunk, _enc, done) => {
+          this.mgr.throttle(chunk.length).then(() => {
+            seg.done += chunk.length;
+            rec.downloaded += chunk.length;
+            done(null, chunk);
+          }, done);
+        },
+      });
       try {
-        for await (const chunk of res) {
-          if (this.paused || this.cancelled) {
-            res.destroy();
-            throw pauseErr();
-          }
-          await this.mgr.throttle(chunk.length);
-          if (!ws.write(chunk)) await once(ws, 'drain');
-          wrote = true;
-          seg.done += chunk.length;
-          rec.downloaded += chunk.length;
-        }
+        await new Promise((resolve, reject) => {
+          pipeline(res, counter, ws, (err) => (err ? reject(err) : resolve()));
+        });
       } catch (e) {
-        if (this.paused || this.cancelled || (e && e.paused)) throw pauseErr();
-        // A dropped connection mid-segment is normal: retry from the byte we reached.
+        try {
+          res.destroy();
+        } catch (err) {
+          /* ignore */
+        }
+        if (this.paused || this.cancelled) throw pauseErr();
         if (seg.done < target) {
           attempt += 1;
-          if (attempt > 4) throw new Error(`Segment failed: ${e.message}`);
+          if (attempt > 4) throw new Error(`Piece failed: ${e.message}`);
         }
       } finally {
-        await new Promise((resolve) => ws.end(resolve));
         this.activeReqs.delete(req);
-        if (!wrote && seg.done === 0) {
+        if (seg.done === 0) {
           try {
             fs.truncateSync(seg.path, 0);
           } catch (e) {
@@ -469,8 +535,8 @@ class Job {
 
       if (seg.done < target && !this.paused && !this.cancelled) {
         attempt += 1;
-        if (attempt > 4) throw new Error('Connection closed before the segment finished');
-        await sleep(400 * attempt);
+        if (attempt > 4) throw new Error('Connection closed before the piece finished');
+        await sleep(300 * attempt);
       }
     }
   }
@@ -753,6 +819,11 @@ class Manager extends EventEmitter {
           /* ignore */
         }
       }
+      // Wait for the job to actually stop: its sockets and part files must be closed
+      // before anything else (a resume, a delete) touches them.
+      if (job.finished) {
+        await Promise.race([job.finished.catch(() => {}), sleep(5000)]);
+      }
       this.jobs.delete(id);
     }
     if (rec.status !== 'done') {
@@ -823,7 +894,7 @@ class Manager extends EventEmitter {
   launch(rec) {
     const job = new Job(rec, this);
     this.jobs.set(rec.id, job);
-    job
+    job.finished = job
       .run()
       .catch((e) => {
         rec.status = 'error';

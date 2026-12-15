@@ -61,6 +61,10 @@ const server = http.createServer((req, res) => {
     res.writeHead(404, { 'Content-Type': 'text/plain' });
     return res.end('not found');
   }
+  let gone = false;
+  req.on('close', () => {
+    gone = true;
+  });
   const range = req.headers.range;
   let useRange = file.ranges === true;
   if (file.ranges === 'once') {
@@ -86,6 +90,7 @@ const server = http.createServer((req, res) => {
     let off = 0;
     const step = 64 * 1024;
     const pump = () => {
+      if (gone) return;
       if (off >= slice.length) {
         activeRanges -= 1;
         return res.end();

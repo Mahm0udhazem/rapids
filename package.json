@@ -1,10 +1,13 @@
 {
   "name": "riptide-dm",
   "productName": "Riptide",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "A modern multi-connection download manager for Windows, with Chrome capture, queueing and a scheduler.",
   "main": "electron/main.js",
-  "author": "Mahmoud Hazem",
+  "author": {
+    "name": "Mahmoud Hazem",
+    "email": "hoda01096332478@gmail.com"
+  },
   "license": "MIT",
   "private": false,
   "repository": {
@@ -38,8 +41,18 @@
     "win": {
       "icon": "build/icon.ico",
       "target": [
-        { "target": "nsis", "arch": ["x64"] },
-        { "target": "portable", "arch": ["x64"] }
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
       ]
     },
     "nsis": {
@@ -51,6 +64,46 @@
     },
     "portable": {
       "artifactName": "${productName}-${version}-portable.${ext}"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "category": "public.app-category.utilities",
+      "icon": "build/icon.png"
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "deb",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "category": "Network",
+      "icon": "build/icon.png",
+      "maintainer": "Mahmoud Hazem <hoda01096332478@gmail.com>"
     }
-  }
+  },
+  "homepage": "https://mahm0udhazem.github.io/riptide/"
 }

@@ -76,6 +76,10 @@ for s in [16, 32, 48, 128]:
     with open(os.path.join(OUT, 'extension', 'icons', f'icon{s}.png'), 'wb') as f:
         f.write(pngs[s])
 
+# 512px PNG for the mac and linux builds
+with open(os.path.join(OUT, 'build', 'icon.png'), 'wb') as f:
+    f.write(png(512, render(512)))
+
 # Windows .ico: header + directory entries, PNG-compressed images inside (Vista+)
 ico_sizes = [16, 32, 48, 128, 256]
 entries = b''

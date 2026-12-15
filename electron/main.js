@@ -19,7 +19,7 @@ let broadcastTimer = null;
 const DEFAULTS = {
   defaultDir: '',
   maxConcurrent: 3,
-  connections: 8,
+  connections: 16,
   limitBps: 0,
   scheduler: { enabled: false, start: '01:00', end: '07:00' },
   capturePort: 19613,
@@ -194,7 +194,7 @@ function registerIpc() {
     const next = { ...settings, ...incoming };
     next.scheduler = { ...settings.scheduler, ...(incoming && incoming.scheduler) };
     next.maxConcurrent = Math.max(1, Math.min(Number(next.maxConcurrent) || 3, 10));
-    next.connections = Math.max(1, Math.min(Number(next.connections) || 8, 16));
+    next.connections = Math.max(1, Math.min(Number(next.connections) || 16, 32));
     next.limitBps = Math.max(0, Number(next.limitBps) || 0);
     settings = next;
     saveSettings();

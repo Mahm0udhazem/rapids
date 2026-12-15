@@ -65,6 +65,15 @@ const req = (port, method, p, headers = {}, payload) =>
   assert.strictEqual(fs.statSync(rec.savePath).size, body.length);
   console.log('  PASS  the captured download completes and matches the source bytes');
 
+  r = await req(port, 'POST', '/refresh', { 'Content-Type': 'application/json', 'X-Riptide-Token': 'test-token-123' }, JSON.stringify({ id: added.id, cookie: 'fresh=cookie' }));
+  assert.strictEqual(r.status, 200, r.body);
+  assert.strictEqual(mgr.get(added.id).cookie, 'fresh=cookie');
+  console.log('  PASS  /refresh updates the cookie of a running download');
+
+  r = await req(port, 'POST', '/refresh', { 'Content-Type': 'application/json', 'X-Riptide-Token': 'test-token-123' }, JSON.stringify({ id: 'nope', cookie: 'x' }));
+  assert.strictEqual(r.status, 404);
+  console.log('  PASS  /refresh refuses an unknown download');
+
   r = await req(port, 'GET', '/list?token=test-token-123');
   const listed = JSON.parse(r.body);
   assert.strictEqual(listed.ok, true);

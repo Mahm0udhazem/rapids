@@ -80,6 +80,20 @@ function startCaptureServer({ port, token, version, manager, onEvent }) {
       }
     }
 
+    if (url.pathname === '/refresh' && req.method === 'POST') {
+      try {
+        const data = JSON.parse((await readBody(req)) || '{}');
+        const rec = data.id ? manager.get(data.id) : null;
+        if (!rec) return send(404, { ok: false, error: 'Unknown download' });
+        if (data.cookie) rec.cookie = data.cookie;
+        if (data.referrer) rec.referrer = data.referrer;
+        manager.changed();
+        return send(200, { ok: true });
+      } catch (e) {
+        return send(400, { ok: false, error: e.message });
+      }
+    }
+
     if (url.pathname === '/list') {
       const snap = manager.snapshot();
       return send(200, {

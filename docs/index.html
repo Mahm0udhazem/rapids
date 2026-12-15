@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Riptide — a download manager for Windows</title>
+<title>Riptide — a download manager for Windows, macOS and Linux</title>
 <meta name="description" content="Riptide splits downloads across several connections, resumes exactly where it stopped, and takes downloads from Chrome. Free and open source." />
 <link rel="icon" href="icon.png" />
 <style>
@@ -94,7 +94,7 @@
   <nav>
     <img src="icon.png" alt="" />
     <span class="name">Riptide</span>
-    <span class="ver">v1.0.0</span>
+    <span class="ver">v1.1.0</span>
     <span class="grow"></span>
     <a class="plain" href="https://github.com/Mahm0udhazem/riptide">Source</a>
     <a class="plain" href="https://github.com/Mahm0udhazem/riptide/releases/latest">Releases</a>
@@ -102,15 +102,15 @@
 
   <header class="hero">
     <h1>Downloads that use your <span>whole connection</span>.</h1>
-    <p class="lede">Riptide splits a file across several connections, resumes at the exact byte after a pause or a reboot, and takes downloads straight from Chrome. Free, open source, no account.</p>
+    <p class="lede">Riptide splits a file across several connections, resumes at the exact byte after a pause or a reboot, and takes every download straight from Chrome. Windows, macOS and Linux. Free, open source, no account.</p>
     <div class="cta">
       <a class="btn primary" href="https://github.com/Mahm0udhazem/riptide/releases/latest">
         <svg width="16" height="16" viewBox="0 0 16 16"><path d="M8 2v8m0 0l-3-3m3 3l3-3M3 13h10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        Download for Windows
+        Download
       </a>
-      <a class="btn" href="https://github.com/Mahm0udhazem/riptide">View source</a>
+      <a class="btn" href="https://github.com/Mahm0udhazem/riptide/releases/latest">macOS and Linux builds</a>
     </div>
-    <p class="note">Windows 10 and 11, 64-bit · installer or portable · unsigned build, SmartScreen will ask once</p>
+    <p class="note">Windows 10/11 · macOS Intel and Apple Silicon · Linux AppImage and deb · unsigned, so Windows and macOS ask once on first launch</p>
     <div class="shot"><img src="screenshot-main.png" alt="Riptide main window" /></div>
   </header>
 
@@ -134,8 +134,18 @@
       </div>
       <div class="card">
         <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M3.5 9h17M7 13h6"/></svg>
-        <h3>Chrome capture</h3>
-        <p>A small extension hands downloads to the app with cookies, referrer and user agent, so links behind a login work. It never cancels Chrome's download until Riptide has accepted it.</p>
+        <h3>Capture by default</h3>
+        <p>The extension offers every download Chrome starts to Riptide, with cookies and referrer, and cancels Chrome's copy only after Riptide accepts it. Browser updates and blob: links stay in Chrome, so nothing is lost.</p>
+      </div>
+      <div class="card">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2.5" y="4" width="19" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/></svg>
+        <h3>Three platforms</h3>
+        <p>Windows installer and portable, macOS dmg for Intel and Apple Silicon, Linux AppImage and deb. Same source, built by CI for each platform.</p>
+      </div>
+      <div class="card">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg>
+        <h3>A slow connection cannot hold the file</h3>
+        <p>Work is handed out in small pieces from a shared pool, so fast connections take more of it. On a 32 MB file with one connection 20x slower than the rest: 33.7 s before, 5.5 s now.</p>
       </div>
       <div class="card">
         <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l8 4v6c0 4.2-3.2 6.9-8 8-4.8-1.1-8-3.8-8-8V7z"/><path d="M9 12l2 2 4-4"/></svg>
@@ -153,8 +163,8 @@
   <section>
     <h2>Install</h2>
     <div class="steps">
-      <div class="step"><h3>Download</h3><p>Grab <code>Riptide-1.0.0-x64.exe</code> for the installer, or <code>Riptide-1.0.0-portable.exe</code> to run it from anywhere.</p></div>
-      <div class="step"><h3>Run it</h3><p>Windows SmartScreen warns because the build is not code-signed. Click <b>More info</b>, then <b>Run anyway</b>.</p></div>
+      <div class="step"><h3>Download</h3><p><code>Riptide-1.1.0-x64.exe</code> or the portable exe for Windows, <code>.dmg</code>/<code>.zip</code> for macOS (x64 and arm64), <code>.AppImage</code>/<code>.deb</code> for Linux.</p></div>
+      <div class="step"><h3>Get past the warning</h3><p>Nothing is signed. Windows: <b>More info</b>, then <b>Run anyway</b>. macOS: right-click the app and choose <b>Open</b>, or run <code>xattr -cr /Applications/Riptide.app</code>.</p></div>
       <div class="step"><h3>Add a link</h3><p>Press <b>Add URL</b>, paste one link or a list, pick a folder, and start. Or set up the Chrome extension below.</p></div>
     </div>
   </section>
@@ -177,8 +187,10 @@
         <li>No torrents, magnet links or Metalink. HTTP(S) only.</li>
         <li>No stream grabbing from video sites.</li>
         <li>No FTP, SFTP or proxy support.</li>
+        <li>blob: and data: downloads stay in Chrome; they only exist inside the page.</li>
         <li>The extension is Chrome/Edge only and has to be loaded unpacked.</li>
-        <li>The build is unsigned, so SmartScreen warns on first run.</li>
+        <li>Nothing is signed or notarised, so Windows and macOS both warn on first launch.</li>
+        <li>The macOS build is CI-built and has never been opened on a real Mac.</li>
         <li>The scheduler window is global, not per file.</li>
         <li>No categories or per-type folders, no tray icon, one window.</li>
       </ul>
@@ -186,7 +198,7 @@
   </section>
 
   <footer>
-    <span>Riptide v1.0.0 · MIT</span>
+    <span>Riptide v1.1.0 · MIT</span>
     <span class="grow"></span>
     <a href="https://github.com/Mahm0udhazem/riptide">GitHub</a>
     <a href="https://github.com/Mahm0udhazem/riptide/releases/latest">Releases</a>
