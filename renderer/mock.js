@@ -69,7 +69,7 @@
 
   window.riptide = {
     getState: async () => ({
-      version: '1.0.0', platform: 'win32', settings, snapshot: snapshot(),
+      version: '1.1.0', platform: 'win32', settings, snapshot: snapshot(),
       maximized: false, capture: { port: 19613, token: settings.captureToken, running: true },
       userData: 'C:\\Users\\Mahmoud\\AppData\\Roaming\\Riptide',
     }),

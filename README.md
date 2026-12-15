@@ -4,7 +4,7 @@ A download manager for Windows, macOS and Linux: it splits a file across several
 
 ![Riptide main window](docs/screenshot-main.png)
 
-**[Download the latest build](https://github.com/Mahm0udhazem/riptide/releases/latest)** · **[Landing page](https://mahm0udhazem.github.io/riptide/)**
+**[Download the latest build](https://github.com/Mahm0udhazem/riptide/releases/latest)** · **[Landing page](https://mahm0udhazem.github.io/riptide/)** · **[Try it in the browser](https://mahm0udhazem.github.io/riptide/demo.html)**
 
 ---
 
@@ -58,6 +58,10 @@ Some downloads always stay in Chrome: browser and extension updates, `blob:` and
 
 The extension is not on the Chrome Web Store yet, so it has to be loaded unpacked.
 
+## Try it without installing
+
+[demo.html](https://mahm0udhazem.github.io/riptide/demo.html) runs the piece-pool scheduler in the browser against a real 6 MB file from this repo: real Range requests, real segments, real speed and time left, and pause/resume. A web page cannot write to disk the way the app does, so the demo holds the file in memory and offers it to you at the end. The browser build is [`docs/demo/engine-web.js`](docs/demo/engine-web.js): the same algorithm and constants, with `fetch` as the transport and memory as the sink.
+
 ## What does not work yet
 
 Being clear about the gaps, because a download manager that lies about its state is worse than a slow one:
@@ -96,6 +100,10 @@ git tag v1.0.0 && git push origin v1.0.0
 4. **Assemble.** Parts are verified against their expected length, concatenated into the final file, and the total size is checked before the download is marked done.
 
 `electron/engine/engine.js` is plain Node with no Electron imports, which is why the whole engine is testable on any OS.
+
+## The mark
+
+The logo is [`branding/riptide-mark.svg`](branding/riptide-mark.svg): three streams falling into one point, drawn from one script (`scripts/make-mark.py`) and rendered into every icon the builds need (`scripts/build-icons.py` writes `build/icon.ico`, `build/icon.icns`, `build/icon.png`, the extension icons and the site favicon).
 
 ## License
 
