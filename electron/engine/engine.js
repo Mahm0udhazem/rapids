@@ -351,8 +351,22 @@ class Job {
     this.rec.segments = [];
   }
 
+  /** A server can advertise one size and serve another: trust the body's own range header. */
+  shrinkTo(total) {
+    const rec = this.rec;
+    if (!total || !rec.totalBytes || total >= rec.totalBytes) return;
+    rec.totalBytes = total;
+    this.mgr.log(`${rec.filename}: server reports ${total} bytes, clamping the last pieces`);
+  }
+
+  /** Last byte of a piece, clamped to the real size of the file. */
+  segEnd(seg) {
+    const total = this.rec.totalBytes;
+    return total ? Math.min(seg.end, total - 1) : seg.end;
+  }
+
   segRemaining(seg) {
-    return seg.end - seg.start + 1 - seg.done;
+    return this.segEnd(seg) - seg.start + 1 - seg.done;
   }
 
   allSegmentsDone() {
@@ -439,13 +453,18 @@ class Job {
 
   async fetchSegment(seg) {
     const rec = this.rec;
-    const target = seg.end - seg.start + 1;
     let attempt = 0;
 
-    while (seg.done < target) {
+    for (;;) {
+      const target = this.segEnd(seg) - seg.start + 1;
+      if (seg.done >= target) break;
       if (this.paused || this.cancelled) throw pauseErr();
+      // Never ask past the last byte we know about.
+      const lastByte = (rec.totalBytes || Infinity) - 1;
+      if (seg.start + seg.done > lastByte) break;
       const from = seg.start + seg.done;
-      const headers = { ...this.headers, Range: `bytes=${from}-${seg.end}` };
+      const to = Math.min(seg.end, lastByte);
+      const headers = { ...this.headers, Range: `bytes=${from}-${to}` };
 
       let req;
       let res;
@@ -475,9 +494,11 @@ class Job {
         throw rangeErr();
       }
       if (res.statusCode === 416) {
+        const cr = /\*\/(\d+)/.exec(res.headers['content-range'] || '');
         res.destroy();
         this.activeReqs.delete(req);
-        if (seg.done >= target) break;
+        if (cr) this.shrinkTo(Number(cr[1]));
+        if (seg.done >= this.segEnd(seg) - seg.start + 1) break;
         throw new Error('Server rejected the byte range (416)');
       }
       if (res.statusCode !== 206) {
@@ -489,7 +510,8 @@ class Job {
         continue;
       }
 
-      const cr = /bytes\s+(\d+)-(\d+)\//i.exec(res.headers['content-range'] || '');
+      const cr = /bytes\s+(\d+)-(\d+)\/(\d+)/i.exec(res.headers['content-range'] || '');
+      if (cr && cr[3]) this.shrinkTo(Number(cr[3]));
       if (cr && Number(cr[1]) !== from) {
         res.destroy();
         this.activeReqs.delete(req);
@@ -616,7 +638,8 @@ class Job {
 
     if (rec.segments && rec.segments.length) {
       for (const seg of rec.segments) {
-        const want = seg.end - seg.start + 1;
+        if (rec.totalBytes && seg.start >= rec.totalBytes) continue;
+        const want = this.segEnd(seg) - seg.start + 1;
         let have = 0;
         try {
           have = fs.statSync(seg.path).size;
@@ -627,6 +650,7 @@ class Job {
       }
       const out = fs.createWriteStream(rec.savePath, { flags: 'w' });
       for (const seg of rec.segments) {
+        if (rec.totalBytes && seg.start >= rec.totalBytes) continue;
         await new Promise((resolve, reject) => {
           const rs = fs.createReadStream(seg.path);
           rs.on('error', reject);

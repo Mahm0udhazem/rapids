@@ -48,6 +48,8 @@ const FILES = {
   '/norange.bin': { body: makeBody(5 * MB, 3), ranges: false, name: 'norange.bin' },
   '/liar.bin': { body: makeBody(10 * MB, 11), ranges: 'once', name: 'liar.bin' },
   '/small.txt': { body: Buffer.from('hello riptide'), ranges: true, name: 'small.txt' },
+  // HEAD over-reports the size, exactly like GitHub Pages did for the demo file
+  '/liar-size.bin': { body: makeBody(6 * MB, 5), ranges: true, name: 'liar-size.bin', headLie: 1938 },
 };
 
 let liarHits = 0;
@@ -57,6 +59,7 @@ let maxConcurrentRanges = 0;
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://localhost');
   const file = FILES[url.pathname];
+  const trueSize = file ? file.body.length : 0;
   if (!file) {
     res.writeHead(404, { 'Content-Type': 'text/plain' });
     return res.end('not found');
@@ -79,7 +82,11 @@ const server = http.createServer((req, res) => {
   if (useRange && range) {
     const m = /bytes=(\d+)-(\d*)/.exec(range);
     const start = Number(m[1]);
-    const end = m[2] ? Number(m[2]) : file.body.length - 1;
+    if (start >= trueSize) {
+      res.writeHead(416, { 'Content-Range': `bytes */${trueSize}` });
+      return res.end();
+    }
+    const end = Math.min(m[2] ? Number(m[2]) : trueSize - 1, trueSize - 1);
     const slice = file.body.subarray(start, end + 1);
     headers['Content-Range'] = `bytes ${start}-${end}/${file.body.length}`;
     headers['Content-Length'] = slice.length;
@@ -101,7 +108,7 @@ const server = http.createServer((req, res) => {
     };
     return pump();
   }
-  headers['Content-Length'] = file.body.length;
+  headers['Content-Length'] = file.body.length + (req.method === 'HEAD' ? file.headLie || 0 : 0);
   res.writeHead(200, headers);
   if (req.method === 'HEAD') return res.end();
   return res.end(file.body);
@@ -223,6 +230,17 @@ async function waitFor(pred, timeout = 30000) {
     assert.strictEqual(rec.status, 'done', rec.error || '');
     assert.match(rec.note, /stopped honouring Range/i);
     assert.strictEqual(sha(fs.readFileSync(rec.savePath)), sha(FILES['/liar.bin'].body));
+    await mgr.shutdown();
+  });
+
+  await test('a server that over-reports its size still finishes (416 past the end)', async () => {
+    const dir = fs.mkdtempSync(path.join(tmp, 'liarsize-'));
+    const mgr = new Manager({ statePath: path.join(dir, 'state.json'), settings: settingsFor(dir) });
+    mgr.startTicking();
+    const rec = mgr.add({ url: `${base}/liar-size.bin` });
+    await waitFor(() => rec.status === 'done' || rec.status === 'error', 60000);
+    assert.strictEqual(rec.status, 'done', rec.error || '');
+    assert.strictEqual(sha(fs.readFileSync(rec.savePath)), sha(FILES['/liar-size.bin'].body));
     await mgr.shutdown();
   });
 

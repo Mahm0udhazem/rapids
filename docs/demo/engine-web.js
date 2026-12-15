@@ -57,17 +57,23 @@ export class WebDownload {
     } catch (e) {
       /* fall through to a ranged GET */
     }
-    if (!head || !head.total) {
+    // Always confirm the size with a one-byte range: a HEAD can report a different
+    // length than the body that is actually served (GitHub Pages does exactly that).
+    try {
       const res = await fetch(this.url, { headers: { Range: 'bytes=0-0' }, cache: 'no-store' });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const cr = /bytes\s+\d+-\d+\/(\d+)/.exec(res.headers.get('content-range') || '');
-      head = {
-        total: cr ? Number(cr[1]) : Number(res.headers.get('content-length') || 0),
-        ranges: res.status === 206,
-        type: res.headers.get('content-type') || 'application/octet-stream',
-      };
-      if (res.body) res.body.cancel();
+      if (res.ok) {
+        const cr = /bytes\s+\d+-\d+\/(\d+)/.exec(res.headers.get('content-range') || '');
+        head = {
+          total: cr ? Number(cr[1]) : Number(res.headers.get('content-length') || 0) || (head && head.total) || 0,
+          ranges: res.status === 206,
+          type: res.headers.get('content-type') || (head && head.type) || 'application/octet-stream',
+        };
+        if (res.body) res.body.cancel();
+      }
+    } catch (e) {
+      /* keep whatever HEAD gave us */
     }
+    if (!head || !head.total) throw new Error('The server did not report a file size.');
     this.totalBytes = head.total;
     this.resumable = Boolean(head.ranges) && head.total > 0;
     this.contentType = head.type;
@@ -87,8 +93,19 @@ export class WebDownload {
     }
   }
 
+  /** A server can report one size and serve another: trust the body's own range header. */
+  shrinkTo(total) {
+    if (!total || total >= this.totalBytes) return;
+    this.totalBytes = total;
+  }
+
+  /** Last byte of a piece, clamped to the real size of the file. */
+  segEnd(seg) {
+    return this.totalBytes ? Math.min(seg.end, this.totalBytes - 1) : seg.end;
+  }
+
   remaining(seg) {
-    return seg.end - seg.start + 1 - seg.done;
+    return this.segEnd(seg) - seg.start + 1 - seg.done;
   }
 
   nextSegment() {
@@ -123,20 +140,21 @@ export class WebDownload {
     this.emit();
     const workers = [];
     for (let i = 0; i < this.connections; i += 1) workers.push(this.worker());
-    try {
-      await Promise.all(workers);
-      if (this.allDone()) {
-        this.status = 'done';
-        this.finishedAt = Date.now();
-        this.speed = 0;
-        this.emit();
-      }
-    } catch (e) {
-      if (e !== PAUSED) {
-        this.status = 'error';
-        this.error = e.message || String(e);
-        this.emit();
-      }
+    const results = await Promise.allSettled(workers);
+    // If every piece arrived, the download succeeded even if one connection errored
+    // after its last piece: never report a finished file as failed.
+    if (this.allDone()) {
+      this.status = 'done';
+      this.finishedAt = Date.now();
+      this.speed = 0;
+      this.emit();
+      return;
+    }
+    const bad = results.find((r) => r.status === 'rejected');
+    if (bad && bad.reason !== PAUSED) {
+      this.status = 'error';
+      this.error = (bad.reason && bad.reason.message) || String(bad.reason);
+      this.emit();
     }
   }
 
@@ -159,19 +177,34 @@ export class WebDownload {
   }
 
   async fetchPiece(seg) {
-    const target = seg.end - seg.start + 1;
     let attempt = 0;
-    while (seg.done < target) {
+    for (;;) {
+      const target = this.segEnd(seg) - seg.start + 1;
+      if (seg.done >= target) break;
       if (this.paused) throw PAUSED;
+      // Never ask past the last byte we know about.
+      const lastByte = this.totalBytes - 1;
+      if (seg.start + seg.done > lastByte) return;
       const from = seg.start + seg.done;
+      const to = Math.min(seg.end, lastByte);
       const ctl = new AbortController();
       this.controllers.add(ctl);
       try {
         const res = await fetch(this.url, {
-          headers: { Range: `bytes=${from}-${seg.end}` },
+          headers: { Range: `bytes=${from}-${to}` },
           signal: ctl.signal,
           cache: 'no-store',
         });
+        if (res.status === 206) {
+          const cr = /bytes\s+\d+-\d+\/(\d+)/.exec(res.headers.get('content-range') || '');
+          if (cr) this.shrinkTo(Number(cr[1]));
+        }
+        if (res.status === 416) {
+          const cr = /\*\/(\d+)/.exec(res.headers.get('content-range') || '');
+          if (cr) this.shrinkTo(Number(cr[1]));
+          if (seg.done >= seg.end - seg.start + 1) return;
+          throw new Error('Server rejected the byte range (416)');
+        }
         if (res.status !== 206) throw new Error(`Range not honoured (HTTP ${res.status})`);
         const reader = res.body.getReader();
         for (;;) {
@@ -194,7 +227,7 @@ export class WebDownload {
       } finally {
         this.controllers.delete(ctl);
       }
-      if (seg.done < target && !this.paused) {
+      if (seg.done < this.segEnd(seg) - seg.start + 1 && !this.paused) {
         attempt += 1;
         if (attempt > 4) throw new Error('Connection closed before the piece finished');
         await sleep(250 * attempt);
@@ -237,6 +270,7 @@ export class WebDownload {
   }
 
   toBlob() {
-    return new Blob(this.segments.map((s) => new Blob(s.chunks)), { type: this.contentType || 'application/octet-stream' });
+    const parts = this.segments.filter((s) => !this.totalBytes || s.start < this.totalBytes).map((s) => new Blob(s.chunks));
+    return new Blob(parts, { type: this.contentType || 'application/octet-stream' });
   }
 }
