@@ -1,6 +1,6 @@
 'use strict';
 /**
- * Local hand-off server for the Riptide Chrome extension.
+ * Local hand-off server for the Rapids Chrome extension.
  * Binds to 127.0.0.1 only and requires the token shown in the app, so a random
  * web page cannot push downloads into the user's list.
  */
@@ -9,7 +9,7 @@ const http = require('http');
 const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type, X-Riptide-Token',
+  'Access-Control-Allow-Headers': 'Content-Type, X-Rapids-Token',
   'Access-Control-Allow-Private-Network': 'true',
   'Access-Control-Max-Age': '600',
 };
@@ -46,16 +46,16 @@ function startCaptureServer({ port, token, version, manager, onEvent }) {
     }
 
     const url = new URL(req.url, 'http://127.0.0.1');
-    const headerToken = req.headers['x-riptide-token'];
+    const headerToken = req.headers['x-rapids-token'];
     const queryToken = url.searchParams.get('token');
     const given = headerToken || queryToken;
 
     if (url.pathname === '/ping') {
-      return send(200, { app: 'riptide', version, ok: true, tokenRequired: true });
+      return send(200, { app: 'rapids', version, ok: true, tokenRequired: true });
     }
 
     if (given !== token) {
-      return send(401, { ok: false, error: 'Bad or missing token. Copy it from Riptide > Settings.' });
+      return send(401, { ok: false, error: 'Bad or missing token. Copy it from Rapids > Settings.' });
     }
 
     if (url.pathname === '/add' && req.method === 'POST') {

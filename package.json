@@ -1,7 +1,7 @@
 {
-  "name": "riptide-dm",
-  "productName": "Riptide",
-  "version": "1.2.1",
+  "name": "rapids-dm",
+  "productName": "Rapids",
+  "version": "1.3.0",
   "description": "A modern multi-connection download manager for Windows, with Chrome capture, queueing and a scheduler.",
   "main": "electron/main.js",
   "author": {
@@ -12,22 +12,23 @@
   "private": false,
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Mahm0udhazem/riptide.git"
+    "url": "git+https://github.com/Mahm0udhazem/rapids.git"
   },
   "scripts": {
     "start": "electron .",
     "test": "node test/engine.test.js && node test/capture.test.js",
-    "icons": "python3 scripts/make-icons.py",
+    "icons": "python3 scripts/build-icons.py",
     "dist": "electron-builder --win --x64",
-    "dist:dir": "electron-builder --win --dir"
+    "dist:dir": "electron-builder --win --dir",
+    "rename-brand": "node scripts/rename-brand.js"
   },
   "devDependencies": {
     "electron": "33.2.0",
     "electron-builder": "25.1.8"
   },
   "build": {
-    "appId": "dev.mahmoud.riptide",
-    "productName": "Riptide",
+    "appId": "dev.mahmoud.rapids",
+    "productName": "Rapids",
     "artifactName": "${productName}-${version}-${arch}.${ext}",
     "files": [
       "electron/**/*",
@@ -59,7 +60,7 @@
       "oneClick": false,
       "perMachine": false,
       "allowToChangeInstallationDirectory": true,
-      "shortcutName": "Riptide",
+      "shortcutName": "Rapids",
       "deleteAppDataOnUninstall": false
     },
     "portable": {
@@ -105,5 +106,5 @@
       "maintainer": "Mahmoud Hazem <hoda01096332478@gmail.com>"
     }
   },
-  "homepage": "https://mahm0udhazem.github.io/riptide/"
+  "homepage": "https://mahm0udhazem.github.io/rapids/"
 }

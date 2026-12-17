@@ -1,19 +1,27 @@
-## Riptide 1.1.0
+## Rapids 1.3.0
 
-Windows, macOS and Linux in one release, browser capture on by default, and a faster scheduler.
+The download manager has a name and a mark of its own: **Rapids**. It was called Riptide until this release. Nothing about how it downloads has changed in this version; this is the rename, and the first release whose files carry the new name.
 
-**All three platforms**
-- Windows: `Riptide-1.1.0-x64.exe` (installer) and `Riptide-1.1.0-portable.exe`.
-- macOS: `.dmg` and `.zip`, Intel (x64) and Apple Silicon (arm64). Unsigned: the first launch needs right-click, Open (or `xattr -cr /Applications/Riptide.app`). Built by CI on macOS, not yet launched on a real Mac.
-- Linux: `.AppImage` and `.deb`, x64. Built by CI on Ubuntu.
+**The name can change again cheaply.** It lives in one file, `brand.json`, and one command rewrites the app, the installers, the extension, the site and the docs:
 
-**Capture**
-- Every download Chrome starts is offered to Riptide first, including ones started by a page script. Chrome's copy is cancelled only after Riptide accepts it, and only if it is still running.
-- Files that must stay in the browser are never touched: browser and extension updates, `blob:` and `data:` URLs, `.crx`/`.xpi`.
-- Cookies captured at hand-off are refreshed every ten minutes while a download runs, so long downloads survive cookie expiry.
+```bash
+npm run rename-brand -- "New Name" new-slug
+npm run icons
+```
 
-**Speed**
-- The file is now cut into small pieces pulled from a shared pool instead of one fixed slice per connection, and connections are kept alive between requests. Up to 32 connections.
-- Measured: with one connection 20x slower than the rest (32 MB, 8 connections), the old fixed slices took 33.7 s and the piece pool 5.5 s, 6.1x faster. On a fast CDN (77.7 MB from GitHub, 8 connections) there is no difference: 58 MB/s before, 55 MB/s after, both limited by the link.
+Run it with the old name to undo it. If you want a different name, say so and it costs one commit, not a rebuild of the product.
 
-**Still missing:** torrents, video-site stream grabbing, FTP/proxy, a signed/notarised build, a store-published extension.
+**The mark** is three chevrons falling faster into one point, rendered into the Windows `.ico`, the macOS `.icns`, the Linux icon, the extension icons and the site favicon from `branding/rapids-mark.svg`.
+
+**Files**
+
+- Windows 10/11 x64: `Rapids-1.3.0-x64.exe` (installer) and `Rapids-1.3.0-portable.exe`. Unsigned: SmartScreen warns once, **More info → Run anyway**.
+- macOS, Intel: `Rapids-1.3.0-x64.dmg` and `Rapids-1.3.0-x64.zip`.
+- macOS, Apple Silicon: `Rapids-1.3.0-arm64.dmg` and `Rapids-1.3.0-arm64.zip`. Unsigned and not notarised: right-click the app, **Open**, or `xattr -cr /Applications/Rapids.app`.
+- Linux x64: `Rapids-1.3.0-amd64.deb` and `Rapids-1.3.0-x86_64.AppImage`.
+
+All six are built by GitHub Actions from the same source on the tag.
+
+**Upgrading from Riptide:** the new app has a new application id, so it installs alongside the old one rather than over it. Settings and the download list live under the old app's data folder and are not carried over; finish or discard any Riptide downloads before switching. Uninstall Riptide when you are done with it.
+
+**Still honest about the gaps:** the macOS build has never been opened on a real Mac (it is built by CI and untested there), nothing is signed or notarised, there are no torrents or video-site stream grabbing, and the browser extension is Chrome/Edge only and has to be loaded unpacked.

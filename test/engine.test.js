@@ -1,5 +1,5 @@
 'use strict';
-/* Headless tests for the Riptide engine. Run: node test/engine.test.js */
+/* Headless tests for the Rapids engine. Run: node test/engine.test.js */
 const http = require('http');
 const fs = require('fs');
 const os = require('os');
@@ -9,7 +9,7 @@ const assert = require('assert');
 const { Manager, probe } = require('../electron/engine/engine');
 
 const MB = 1024 * 1024;
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'riptide-test-'));
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rapids-test-'));
 let passed = 0;
 let failed = 0;
 
@@ -47,7 +47,7 @@ const FILES = {
   '/file.bin': { body: makeBody(20 * MB), ranges: true, name: 'file.bin' },
   '/norange.bin': { body: makeBody(5 * MB, 3), ranges: false, name: 'norange.bin' },
   '/liar.bin': { body: makeBody(10 * MB, 11), ranges: 'once', name: 'liar.bin' },
-  '/small.txt': { body: Buffer.from('hello riptide'), ranges: true, name: 'small.txt' },
+  '/small.txt': { body: Buffer.from('hello rapids'), ranges: true, name: 'small.txt' },
   // HEAD over-reports the size, exactly like GitHub Pages did for the demo file
   '/liar-size.bin': { body: makeBody(6 * MB, 5), ranges: true, name: 'liar-size.bin', headLie: 1938 },
 };
@@ -291,7 +291,7 @@ async function waitFor(pred, timeout = 30000) {
     mgr.startTicking();
     const rec = mgr.add({ url: `${base}/small.txt` });
     await waitFor(() => rec.status === 'done', 15000);
-    assert.strictEqual(fs.readFileSync(rec.savePath, 'utf8'), 'hello riptide');
+    assert.strictEqual(fs.readFileSync(rec.savePath, 'utf8'), 'hello rapids');
     await mgr.shutdown();
   });
 

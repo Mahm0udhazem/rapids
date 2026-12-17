@@ -1,8 +1,8 @@
 'use strict';
 
-/* Riptide renderer. Talks to the main process through window.riptide (preload). */
+/* Rapids renderer. Talks to the main process through window.rapids (preload). */
 
-const api = window.riptide;
+const api = window.rapids;
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => Array.from(document.querySelectorAll(sel));
 

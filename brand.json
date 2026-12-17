@@ -1,0 +1,10 @@
+{
+  "name": "Rapids",
+  "slug": "rapids",
+  "appId": "dev.mahmoud.rapids",
+  "repo": "rapids",
+  "pages": "https://mahm0udhazem.github.io/rapids/",
+  "tagline": "Multi-connection downloads that never lose their place",
+  "accent": "#37D695",
+  "note": "The single place the product name lives. Change it here and run `npm run rename-brand -- \"New Name\" new-slug` (scripts/rename-brand.js) to rewrite every file, or run the script with the old name to undo it."
+}

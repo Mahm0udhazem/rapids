@@ -1,9 +1,9 @@
 'use strict';
 /* Preview harness: only active when the page is opened with ?mock=1 (used for screenshots
-   and layout checks outside Electron). In the real app window.riptide is the preload bridge. */
+   and layout checks outside Electron). In the real app window.rapids is the preload bridge. */
 (function () {
   const params = new URLSearchParams(location.search);
-  if (params.get('mock') !== '1' || window.riptide) return;
+  if (params.get('mock') !== '1' || window.rapids) return;
 
   const MB = 1024 * 1024;
   let downloads = [
@@ -46,8 +46,8 @@
       resumable: false, speed: 0, eta: null, createdAt: new Date().toISOString(), completedAt: null,
     },
     {
-      id: 'a6', url: 'https://github.com/Mahm0udhazem/riptide/releases/download/v1.0.0/Riptide-1.0.0-portable.exe',
-      filename: 'Riptide-1.0.0-portable.exe', dir: 'C:\\Users\\Mahmoud\\Downloads', savePath: '',
+      id: 'a6', url: 'https://github.com/Mahm0udhazem/rapids/releases/download/v1.0.0/Rapids-1.0.0-portable.exe',
+      filename: 'Rapids-1.0.0-portable.exe', dir: 'C:\\Users\\Mahmoud\\Downloads', savePath: '',
       totalBytes: 96_468_992, downloaded: 96_468_992, size: 96_468_992, status: 'done', error: null,
       note: '', connections: 8, segments: 0, segmentProgress: [], resumable: true, speed: 0, eta: null,
       createdAt: new Date().toISOString(), completedAt: new Date().toISOString(),
@@ -67,11 +67,11 @@
 
   const listeners = new Set();
 
-  window.riptide = {
+  window.rapids = {
     getState: async () => ({
-      version: '1.1.0', platform: 'win32', settings, snapshot: snapshot(),
+      version: '1.3.0', platform: 'win32', settings, snapshot: snapshot(),
       maximized: false, capture: { port: 19613, token: settings.captureToken, running: true },
-      userData: 'C:\\Users\\Mahmoud\\AppData\\Roaming\\Riptide',
+      userData: 'C:\\Users\\Mahmoud\\AppData\\Roaming\\Rapids',
     }),
     add: async () => ({ ok: true, id: 'x', filename: 'new-file.zip' }),
     start: async () => ({ ok: true }),

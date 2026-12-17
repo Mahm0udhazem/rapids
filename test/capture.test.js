@@ -8,7 +8,7 @@ const assert = require('assert');
 const { Manager } = require('../electron/engine/engine');
 const { startCaptureServer } = require('../electron/engine/capture-server');
 
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'riptide-cap-'));
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rapids-cap-'));
 const body = Buffer.alloc(3 * 1024 * 1024, 7);
 
 const fileServer = http.createServer((req, res) => {
@@ -42,14 +42,14 @@ const req = (port, method, p, headers = {}, payload) =>
 
   let r = await req(port, 'GET', '/ping');
   assert.strictEqual(r.status, 200);
-  assert.match(r.body, /riptide/);
+  assert.match(r.body, /rapids/);
   console.log('  PASS  /ping answers');
 
-  r = await req(port, 'POST', '/add', { 'Content-Type': 'application/json', 'X-Riptide-Token': 'wrong' }, JSON.stringify({ url: fileUrl }));
+  r = await req(port, 'POST', '/add', { 'Content-Type': 'application/json', 'X-Rapids-Token': 'wrong' }, JSON.stringify({ url: fileUrl }));
   assert.strictEqual(r.status, 401);
   console.log('  PASS  wrong token is refused');
 
-  r = await req(port, 'POST', '/add', { 'Content-Type': 'application/json', 'X-Riptide-Token': 'test-token-123' }, JSON.stringify({ url: fileUrl, cookie: 'a=b', referrer: 'https://example.com' }));
+  r = await req(port, 'POST', '/add', { 'Content-Type': 'application/json', 'X-Rapids-Token': 'test-token-123' }, JSON.stringify({ url: fileUrl, cookie: 'a=b', referrer: 'https://example.com' }));
   assert.strictEqual(r.status, 200, r.body);
   const added = JSON.parse(r.body);
   assert.strictEqual(added.ok, true);
@@ -65,12 +65,12 @@ const req = (port, method, p, headers = {}, payload) =>
   assert.strictEqual(fs.statSync(rec.savePath).size, body.length);
   console.log('  PASS  the captured download completes and matches the source bytes');
 
-  r = await req(port, 'POST', '/refresh', { 'Content-Type': 'application/json', 'X-Riptide-Token': 'test-token-123' }, JSON.stringify({ id: added.id, cookie: 'fresh=cookie' }));
+  r = await req(port, 'POST', '/refresh', { 'Content-Type': 'application/json', 'X-Rapids-Token': 'test-token-123' }, JSON.stringify({ id: added.id, cookie: 'fresh=cookie' }));
   assert.strictEqual(r.status, 200, r.body);
   assert.strictEqual(mgr.get(added.id).cookie, 'fresh=cookie');
   console.log('  PASS  /refresh updates the cookie of a running download');
 
-  r = await req(port, 'POST', '/refresh', { 'Content-Type': 'application/json', 'X-Riptide-Token': 'test-token-123' }, JSON.stringify({ id: 'nope', cookie: 'x' }));
+  r = await req(port, 'POST', '/refresh', { 'Content-Type': 'application/json', 'X-Rapids-Token': 'test-token-123' }, JSON.stringify({ id: 'nope', cookie: 'x' }));
   assert.strictEqual(r.status, 404);
   console.log('  PASS  /refresh refuses an unknown download');
 

@@ -1,8 +1,8 @@
 /* Direct downloads with OS detection. The release is read from the GitHub API so the
    links never go stale; if the API is unreachable the pinned URLs below still work. */
 (() => {
-  const REPO = 'Mahm0udhazem/riptide';
-  const PINNED = 'v1.2.1';
+  const REPO = 'Mahm0udhazem/rapids';
+  const PINNED = 'v1.3.0';
 
   const os = (() => {
     const ua = navigator.userAgent || '';
@@ -34,12 +34,12 @@
     }
     const version = (release && release.tag_name) || PINNED;
     const assets = (release && release.assets) || [
-      { name: `Riptide-${version.replace('v', '')}-x64.exe`, browser_download_url: `https://github.com/${REPO}/releases/download/${version}/Riptide-${version.replace('v', '')}-x64.exe`, size: 0 },
-      { name: `Riptide-${version.replace('v', '')}-portable.exe`, browser_download_url: `https://github.com/${REPO}/releases/download/${version}/Riptide-${version.replace('v', '')}-portable.exe`, size: 0 },
-      { name: `Riptide-${version.replace('v', '')}-arm64.dmg`, browser_download_url: `https://github.com/${REPO}/releases/download/${version}/Riptide-${version.replace('v', '')}-arm64.dmg`, size: 0 },
-      { name: `Riptide-${version.replace('v', '')}-x64.dmg`, browser_download_url: `https://github.com/${REPO}/releases/download/${version}/Riptide-${version.replace('v', '')}-x64.dmg`, size: 0 },
-      { name: `Riptide-${version.replace('v', '')}-x86_64.AppImage`, browser_download_url: `https://github.com/${REPO}/releases/download/${version}/Riptide-${version.replace('v', '')}-x86_64.AppImage`, size: 0 },
-      { name: `Riptide-${version.replace('v', '')}-amd64.deb`, browser_download_url: `https://github.com/${REPO}/releases/download/${version}/Riptide-${version.replace('v', '')}-amd64.deb`, size: 0 },
+      { name: `Rapids-${version.replace('v', '')}-x64.exe`, browser_download_url: `https://github.com/${REPO}/releases/download/${version}/Rapids-${version.replace('v', '')}-x64.exe`, size: 0 },
+      { name: `Rapids-${version.replace('v', '')}-portable.exe`, browser_download_url: `https://github.com/${REPO}/releases/download/${version}/Rapids-${version.replace('v', '')}-portable.exe`, size: 0 },
+      { name: `Rapids-${version.replace('v', '')}-arm64.dmg`, browser_download_url: `https://github.com/${REPO}/releases/download/${version}/Rapids-${version.replace('v', '')}-arm64.dmg`, size: 0 },
+      { name: `Rapids-${version.replace('v', '')}-x64.dmg`, browser_download_url: `https://github.com/${REPO}/releases/download/${version}/Rapids-${version.replace('v', '')}-x64.dmg`, size: 0 },
+      { name: `Rapids-${version.replace('v', '')}-x86_64.AppImage`, browser_download_url: `https://github.com/${REPO}/releases/download/${version}/Rapids-${version.replace('v', '')}-x86_64.AppImage`, size: 0 },
+      { name: `Rapids-${version.replace('v', '')}-amd64.deb`, browser_download_url: `https://github.com/${REPO}/releases/download/${version}/Rapids-${version.replace('v', '')}-amd64.deb`, size: 0 },
     ];
 
     const best = preferred(assets);

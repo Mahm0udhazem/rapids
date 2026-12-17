@@ -1,6 +1,6 @@
 'use strict';
 /**
- * Riptide download engine.
+ * Rapids download engine.
  *
  * Plain Node: no Electron imports, so it can be tested headlessly.
  *
@@ -21,7 +21,7 @@ const { EventEmitter, once } = require('events');
 const { Transform, pipeline } = require('stream');
 const { URL } = require('url');
 
-const DEFAULT_UA = 'Riptide/1.0 (+https://github.com/Mahm0udhazem/riptide)';
+const DEFAULT_UA = 'Rapids/1.0 (+https://github.com/Mahm0udhazem/rapids)';
 const MAX_SEGMENTS = 32;
 const MIN_SEGMENT_BYTES = 256 * 1024;
 // Work is handed out in pieces. Small enough that one slow connection holds a piece
@@ -70,7 +70,7 @@ function openRequest(target, { method = 'GET', headers = {}, timeout = 30000, re
         agent: agent === undefined ? false : agent,
       },
       (res) => {
-        res.riptideUrl = target;
+        res.rapidsUrl = target;
         if (onReq) onReq(req);
         const code = res.statusCode || 0;
         if ([301, 302, 303, 307, 308].includes(code) && res.headers.location && redirects > 0) {
@@ -150,9 +150,9 @@ function readHead(res) {
     status: res.statusCode || 0,
     total: Number.isFinite(total) ? total : 0,
     acceptsRanges: /bytes/i.test(h['accept-ranges'] || '') || Boolean(cr) || res.statusCode === 206,
-    filename: parseContentDisposition(h['content-disposition']) || filenameFromUrl(res.riptideUrl || ''),
+    filename: parseContentDisposition(h['content-disposition']) || filenameFromUrl(res.rapidsUrl || ''),
     contentType: h['content-type'] || '',
-    finalUrl: res.riptideUrl || '',
+    finalUrl: res.rapidsUrl || '',
   };
 }
 

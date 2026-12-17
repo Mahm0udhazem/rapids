@@ -1,7 +1,7 @@
 'use strict';
 const { contextBridge, ipcRenderer } = require('electron');
 
-contextBridge.exposeInMainWorld('riptide', {
+contextBridge.exposeInMainWorld('rapids', {
   getState: () => ipcRenderer.invoke('app:state'),
   add: (payload) => ipcRenderer.invoke('dl:add', payload),
   start: (id) => ipcRenderer.invoke('dl:start', id),

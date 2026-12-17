@@ -1,7 +1,7 @@
 /* Downloads page: every build, read from the latest release, all direct links. */
 (() => {
-  const REPO = 'Mahm0udhazem/riptide';
-  const PINNED = 'v1.2.1';
+  const REPO = 'Mahm0udhazem/rapids';
+  const PINNED = 'v1.3.0';
   const groups = [
     { id: 'windows', title: 'Windows', note: 'Windows 10 and 11, 64-bit.' },
     { id: 'mac', title: 'macOS', note: 'Intel and Apple Silicon.' },
@@ -43,9 +43,9 @@
     const tag = (release && release.tag_name) || PINNED;
     const ver = tag.replace(/^v/, '');
     const assets = (release && release.assets) || ['x64.exe', 'portable.exe', 'arm64.dmg', 'x64.dmg', 'arm64.zip', 'x64.zip', 'amd64.deb', 'x86_64.AppImage'].map((suffix) => ({
-      name: `Riptide-${ver}-${suffix}`,
+      name: `Rapids-${ver}-${suffix}`,
       size: 0,
-      browser_download_url: `https://github.com/${REPO}/releases/download/${tag}/Riptide-${ver}-${suffix}`,
+      browser_download_url: `https://github.com/${REPO}/releases/download/${tag}/Rapids-${ver}-${suffix}`,
     }));
 
     document.querySelectorAll('[data-version]').forEach((el) => {

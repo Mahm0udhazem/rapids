@@ -1,8 +1,8 @@
 'use strict';
-/* Riptide capture: every download the browser starts is offered to the desktop app.
+/* Rapids capture: every download the browser starts is offered to the desktop app.
  *
  * Rules that keep this from losing anything:
- *  - The app is asked first. Chrome's download is only cancelled after Riptide has
+ *  - The app is asked first. Chrome's download is only cancelled after Rapids has
  *    accepted it, and only if it is still in progress.
  *  - Some downloads must stay in the browser (browser/extension updates, blob: and
  *    data: URLs that have no server-side file). Those are on a keep list and are
@@ -69,7 +69,7 @@ async function ping(port) {
 async function post(port, token, path, payload) {
   const res = await fetch(`${base(port)}${path}`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'X-Riptide-Token': token },
+    headers: { 'Content-Type': 'application/json', 'X-Rapids-Token': token },
     body: JSON.stringify(payload),
   });
   if (!res.ok) {
@@ -79,7 +79,7 @@ async function post(port, token, path, payload) {
     } catch (e) {
       detail = '';
     }
-    throw new Error(detail || `Riptide said HTTP ${res.status}`);
+    throw new Error(detail || `Rapids said HTTP ${res.status}`);
   }
   return res.json();
 }
@@ -181,9 +181,9 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
 });
 
 /* Cookies captured at hand-off can expire during a long download: refresh them. */
-chrome.alarms.create('riptide-cookie-refresh', { periodInMinutes: 10 });
+chrome.alarms.create('rapids-cookie-refresh', { periodInMinutes: 10 });
 chrome.alarms.onAlarm.addListener(async (alarm) => {
-  if (alarm.name !== 'riptide-cookie-refresh') return;
+  if (alarm.name !== 'rapids-cookie-refresh') return;
   const c = await cfg();
   if (!c.enabled || !c.token) return;
   try {
@@ -201,7 +201,7 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
 });
 
 chrome.runtime.onInstalled.addListener(() => {
-  chrome.contextMenus.create({ id: 'riptide-send', title: 'Download with Riptide', contexts: ['link', 'image', 'video', 'audio'] });
+  chrome.contextMenus.create({ id: 'rapids-send', title: 'Download with Rapids', contexts: ['link', 'image', 'video', 'audio'] });
   chrome.storage.local.get(['enabled']).then((v) => {
     if (v.enabled === undefined) chrome.storage.local.set({ enabled: true, port: 19613 });
   });

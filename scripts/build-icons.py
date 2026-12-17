@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Renders branding/riptide-mark.svg into every icon the builds need:
+"""Renders branding/rapids-mark.svg into every icon the builds need:
 PNGs, a Windows .ico, a macOS .icns, extension icons and the site favicon."""
 import os, struct, subprocess, tempfile, shutil
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SVG = os.path.join(ROOT, 'branding', 'riptide-mark.svg')
+SVG = os.path.join(ROOT, 'branding', 'rapids-mark.svg')
 TMP = tempfile.mkdtemp()
 
 def render(size, out):

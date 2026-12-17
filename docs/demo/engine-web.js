@@ -1,5 +1,5 @@
 'use strict';
-/* Browser build of Riptide's download scheduler.
+/* Browser build of Rapids's download scheduler.
  *
  * Same algorithm and constants as electron/engine/engine.js: the file is cut into
  * pieces of 512 KB - 8 MB, connections pull pieces from a shared pool (largest

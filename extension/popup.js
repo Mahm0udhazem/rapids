@@ -22,7 +22,7 @@ function renderStatus(s) {
     el.textContent = 'Paste the token below';
     el.className = 'status off';
   } else {
-    el.textContent = 'Riptide is not running';
+    el.textContent = 'Rapids is not running';
     el.className = 'status off';
   }
   $('#enabled').checked = Boolean(s.enabled);
@@ -33,7 +33,7 @@ function renderStatus(s) {
     return;
   }
   box.innerHTML =
-    '<h4>Recent in Riptide</h4>' +
+    '<h4>Recent in Rapids</h4>' +
     s.downloads
       .slice(0, 4)
       .map((d) => {

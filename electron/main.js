@@ -72,7 +72,7 @@ function notifyFinished() {
       if (win && !win.isDestroyed() && win.isFocused()) continue;
       try {
         const n = new Notification({
-          title: 'Riptide: download finished',
+          title: 'Rapids: download finished',
           body: rec.filename,
         });
         n.on('click', () => {
@@ -98,7 +98,7 @@ function createWindow() {
     show: false,
     frame: false,
     backgroundColor: '#0e1116',
-    title: 'Riptide',
+    title: 'Rapids',
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
@@ -115,7 +115,7 @@ function createWindow() {
   win.on('maximize', () => win.webContents.send('update', manager.snapshot()));
   win.on('unmaximize', () => win.webContents.send('update', manager.snapshot()));
 
-  if (isDev && process.env.RIPTIDE_DEVTOOLS === '1') win.webContents.openDevTools({ mode: 'detach' });
+  if (isDev && process.env.RAPIDS_DEVTOOLS === '1') win.webContents.openDevTools({ mode: 'detach' });
 }
 
 function state() {
@@ -234,7 +234,7 @@ async function startCapture() {
         win.webContents.send('update', manager.snapshot());
         if (evt.type === 'captured' && !win.isFocused()) {
           try {
-            new Notification({ title: 'Riptide picked up a download', body: evt.filename }).show();
+            new Notification({ title: 'Rapids picked up a download', body: evt.filename }).show();
           } catch (e) {
             /* ignore */
           }
@@ -290,7 +290,7 @@ if (!gotLock) {
   });
 
   app.whenReady().then(() => {
-    app.setAppUserModelId('dev.mahmoud.riptide');
+    app.setAppUserModelId('dev.mahmoud.rapids');
     loadSettings();
     manager = new Manager({
       statePath: path.join(app.getPath('userData'), 'downloads.json'),

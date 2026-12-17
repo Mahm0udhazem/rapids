@@ -25,7 +25,7 @@ jobs:
         run: npx electron-builder --win --x64 --publish never
       - uses: actions/upload-artifact@v4
         with:
-          name: riptide-windows-x64
+          name: rapids-windows-x64
           path: dist/*.exe
           if-no-files-found: error
 
@@ -46,7 +46,7 @@ jobs:
           CSC_IDENTITY_AUTO_DISCOVERY: false
       - uses: actions/upload-artifact@v4
         with:
-          name: riptide-macos
+          name: rapids-macos
           path: |
             dist/*.dmg
             dist/*.zip
@@ -67,7 +67,7 @@ jobs:
         run: npx electron-builder --linux --x64 --publish never
       - uses: actions/upload-artifact@v4
         with:
-          name: riptide-linux-x64
+          name: rapids-linux-x64
           path: |
             dist/*.AppImage
             dist/*.deb
